@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TempMail — Free Disposable Email Address | Instant &amp; Anonymous</title>
+  <meta name="description" content="Generate free temporary email addresses instantly. Save multiple inboxes, get emails later, no sign-up needed. Powered by Guerrilla Mail API." />
+  <meta name="keywords" content="temp mail, temporary email, disposable email, fake email, anonymous email, throwaway email, guerrilla mail" />
+  <meta property="og:title" content="TempMail — Free Disposable Temporary Email" />
+  <meta property="og:description" content="Generate disposable email addresses instantly. Save multiple addresses and check them anytime." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0a0a14" />
+  <link rel="canonical" href="https://yourdomain.vercel.app/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+  <style>
+    /* ===== APP-SPECIFIC STYLES ===== */
+    .app-wrapper {
+      position: relative; z-index: 1;
+      max-width: 940px; margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+    .app-header { text-align: center; padding: 32px 0 28px; }
+    .app-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(108,89,255,0.1); border: 1px solid rgba(108,89,255,0.22);
+      border-radius: 100px; padding: 7px 16px; margin-bottom: 18px;
+      font-size: 11px; font-weight: 600; color: #a78bfa;
+      text-transform: uppercase; letter-spacing: 1.5px;
+    }
+    .app-badge .live-dot {
+      width: 6px; height: 6px; background: var(--success); border-radius: 50%;
+      animation: liveblink 2s ease-in-out infinite;
+    }
+    @keyframes liveblink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .app-header h1 {
+      font-size: clamp(2rem, 5vw, 3rem); font-weight: 800;
+      letter-spacing: -1.5px;
+      background: linear-gradient(135deg, #f0f0ff 0%, #a78bfa 60%, #6c59ff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 10px;
+    }
+    .app-header p { color: var(--text-secondary); font-size: 0.95rem; max-width: 400px; margin: 0 auto; }
+
+    /* ===== EMAIL CARD ===== */
+    .email-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 26px;
+      margin-bottom: 12px; box-shadow: var(--shadow);
+      position: relative; overflow: hidden;
+    }
+    .email-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 2px; background: var(--accent-grad);
+    }
+    .email-label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--text-muted);
+      display: flex; align-items: center; gap: 7px; margin-bottom: 12px;
+    }
+    .email-label svg { width: 13px; height: 13px; }
+    .email-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .email-box {
+      flex: 1; min-width: 0;
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 13px 16px;
+      display: flex; align-items: center; gap: 10px;
+      transition: var(--ease);
+    }
+    .email-box:hover { border-color: var(--border-accent); }
+    .email-icon { color: var(--accent); flex-shrink: 0; }
+    #email-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.78rem, 2.5vw, 0.96rem); font-weight: 500;
+      color: var(--text-primary); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0;
+    }
+    #email-text.dim { color: var(--text-muted); font-style: italic; }
+
+    .btn { /* App buttons */
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 12px 18px; border-radius: var(--r-md);
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: none; transition: var(--ease);
+      white-space: nowrap; position: relative; overflow: hidden;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .btn-primary {
+      background: var(--accent-grad); color: #fff;
+      box-shadow: 0 4px 16px rgba(108,89,255,0.3);
+    }
+    .btn-primary:hover { box-shadow: 0 6px 24px rgba(108,89,255,0.5); transform: translateY(-1px); }
+    .btn-secondary {
+      background: rgba(255,255,255,0.06); color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+    .btn-ghost {
+      background: transparent; color: var(--text-secondary);
+      border: 1px solid var(--border); padding: 10px 14px;
+    }
+    .btn-ghost:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
+    .btn-danger {
+      background: rgba(239,68,68,0.08); color: #f87171;
+      border: 1px solid rgba(239,68,68,0.2); padding: 8px 12px;
+    }
+    .btn-danger:hover { background: rgba(239,68,68,0.15); }
+
+    .action-row {
+      display: flex; align-items: center; gap: 8px;
+      margin-top: 14px; flex-wrap: wrap;
+    }
+
+    /* ===== SAVED ADDRESSES ===== */
+    #saved-section { margin-bottom: 12px; display: none; }
+    .saved-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .saved-header-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.5px; color: var(--text-secondary);
+    }
+    .saved-header-title svg { width: 14px; height: 14px; color: var(--accent); }
+    .saved-count {
+      background: rgba(108,89,255,0.15); color: var(--accent);
+      font-size: 10px; font-weight: 700; padding: 2px 8px;
+      border-radius: 100px;
+    }
+    .saved-list { display: flex; flex-direction: column; gap: 6px; }
+    .saved-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; transition: var(--ease);
+    }
+    .saved-item:hover { border-color: rgba(255,255,255,0.12); }
+    .saved-item.is-active {
+      border-color: var(--border-accent);
+      background: rgba(108,89,255,0.06);
+    }
+    .saved-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .saved-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--text-muted); flex-shrink: 0; transition: var(--ease);
+    }
+    .saved-item.is-active .saved-dot { background: var(--success); box-shadow: 0 0 8px rgba(34,211,163,0.4); }
+    .saved-info { min-width: 0; }
+    .saved-email {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px; font-weight: 500; color: var(--text-primary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .saved-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .saved-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .saved-active-pill {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.5px; color: var(--success);
+      background: rgba(34,211,163,0.1); border: 1px solid rgba(34,211,163,0.2);
+      border-radius: 100px; padding: 3px 10px;
+    }
+    .saved-switch {
+      font-size: 12px; font-weight: 600; color: var(--accent);
+      background: rgba(108,89,255,0.1); border: 1px solid rgba(108,89,255,0.2);
+      border-radius: var(--r-sm); padding: 5px 10px;
+      cursor: pointer; transition: var(--ease); white-space: nowrap;
+    }
+    .saved-switch:hover { background: rgba(108,89,255,0.2); }
+    .saved-del {
+      background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.15);
+      border-radius: var(--r-sm); color: #f87171;
+      padding: 5px 8px; cursor: pointer; transition: var(--ease);
+      display: flex; align-items: center;
+    }
+    .saved-del:hover { background: rgba(239,68,68,0.2); }
+    .saved-del svg { width: 13px; height: 13px; }
+
+    /* ===== STATUS BAR ===== */
+    .status-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 12px 18px;
+      margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+    }
+    .status-left { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .status-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+    .status-item svg { width: 13px; height: 13px; }
+    .status-item .hi { color: var(--text-primary); font-weight: 600; }
+    .timer-wrap { display: flex; align-items: center; gap: 8px; }
+    .timer-label-text { font-size: 11px; color: var(--text-muted); }
+    .timer-ring { position: relative; width: 34px; height: 34px; flex-shrink: 0; }
+    .timer-ring svg { width: 34px; height: 34px; transform: rotate(-90deg); }
+    .timer-ring .tr { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 3; }
+    .timer-ring .tp {
+      fill: none; stroke: url(#tg); stroke-width: 3;
+      stroke-linecap: round; stroke-dasharray: 88; stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear;
+    }
+    .timer-num {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700; color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ===== INBOX ===== */
+    .inbox-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    }
+    .inbox-title-row { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+    .inbox-title-row svg { width: 17px; height: 17px; color: var(--accent); }
+    .inbox-badge {
+      background: var(--accent-grad); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 100px;
+    }
+    #inbox-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .email-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 14px 18px;
+      cursor: pointer; transition: var(--ease);
+      display: grid; grid-template-columns: auto 1fr auto;
+      gap: 13px; align-items: center; position: relative; overflow: hidden;
+      animation: itemIn 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    @keyframes itemIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+    .email-item:hover {
+      background: var(--bg-card-hover); border-color: rgba(108,89,255,0.3);
+      box-shadow: var(--glow); transform: translateY(-2px);
+    }
+    .email-item.unread::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px; background: var(--accent-grad); border-radius: 3px 0 0 3px;
+    }
+    .email-avatar {
+      width: 42px; height: 42px; border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .av0{background:linear-gradient(135deg,#6c59ff,#a855f7)}
+    .av1{background:linear-gradient(135deg,#06b6d4,#3b82f6)}
+    .av2{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+    .av3{background:linear-gradient(135deg,#22d3a3,#06b6d4)}
+    .av4{background:linear-gradient(135deg,#f43f5e,#a855f7)}
+    .av5{background:linear-gradient(135deg,#84cc16,#22d3a3)}
+    .email-meta { min-width: 0; }
+    .email-sender { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 3px; }
+    .email-subject { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .email-time { font-size: 10px; color: var(--text-muted); text-align: right; white-space: nowrap; font-family: 'JetBrains Mono', monospace; }
+
+    .spinner-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 20px; gap: 14px; }
+    .app-spinner { width: 36px; height: 36px; border: 3px solid rgba(108,89,255,0.15); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner-text { color: var(--text-muted); font-size: 13px; }
+    .empty-state { text-align: center; padding: 56px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .empty-icon { width: 68px; height: 68px; background: rgba(108,89,255,0.08); border: 1px solid rgba(108,89,255,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+    .empty-icon svg { width: 30px; height: 30px; }
+    .empty-state h3 { font-size: 17px; font-weight: 700; }
+    .empty-state p { color: var(--text-muted); font-size: 13px; max-width: 260px; }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(10px); z-index: 500;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--bg-card); border: 1px solid rgba(108,89,255,0.2);
+      border-radius: var(--r-xl); width: 100%; max-width: 680px; max-height: 90vh;
+      display: flex; flex-direction: column;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 8px 40px rgba(108,89,255,0.2);
+      transform: translateY(20px) scale(0.97); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+    .modal-header { padding: 22px 26px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 14px; }
+    .modal-title-area { flex: 1; min-width: 0; }
+    .modal-subject { font-size: 17px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; line-height: 1.3; }
+    .modal-meta { display: flex; flex-direction: column; gap: 4px; }
+    .modal-meta-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
+    .modal-meta-row span { color: var(--text-primary); font-weight: 500; }
+    .modal-meta-row svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .modal-close {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      border-radius: var(--r-sm); color: var(--text-secondary); cursor: pointer;
+      width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
+      transition: var(--ease); flex-shrink: 0;
+    }
+    .modal-close:hover { background: rgba(255,255,255,0.12); color: var(--text-primary); }
+    .modal-body { flex: 1; overflow-y: auto; padding: 22px 26px; }
+    .modal-footer { padding: 14px 26px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+    .email-body-text { font-size: 14px; line-height: 1.8; color: var(--text-secondary); white-space: pre-wrap; word-break: break-word; }
+    .email-frame { width: 100%; border: none; background: #fff; border-radius: var(--r-md); min-height: 300px; }
+
+    /* TOAST */
+    .copy-toast {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: rgba(34,211,163,0.12); border: 1px solid rgba(34,211,163,0.3);
+      color: var(--success); padding: 11px 20px; border-radius: 100px;
+      font-size: 13px; font-weight: 600; backdrop-filter: blur(12px); z-index: 1000;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+      opacity: 0; display: flex; align-items: center; gap: 7px;
+    }
+    .copy-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .copy-toast svg { width: 15px; height: 15px; }
+
+    /* CONTENT SECTIONS */
+    .content-outer { position: relative; z-index: 1; max-width: 940px; margin: 0 auto; padding: 0 20px; }
+    .how-section { margin: 48px 0 40px; }
+    .how-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+    @media(max-width:800px){.how-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:480px){.how-grid{grid-template-columns:1fr}}
+    .how-step {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 22px; text-align: center;
+    }
+    .how-num {
+      font-size: 11px; font-weight: 800; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .how-emoji { font-size: 32px; margin-bottom: 10px; }
+    .how-step h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .how-step p { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+
+    .faq-section { margin: 40px 0; }
+    .faq-item {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r-md); margin-bottom: 8px; overflow: hidden;
+    }
+    .faq-q {
+      width: 100%; text-align: left; background: none; border: none;
+      padding: 16px 20px; cursor: pointer; display: flex;
+      align-items: center; justify-content: space-between;
+      font-family: inherit; font-size: 14px; font-weight: 600;
+      color: var(--text-primary); transition: var(--ease);
+    }
+    .faq-q:hover { background: rgba(255,255,255,0.03); }
+    .faq-q svg { width: 18px; height: 18px; color: var(--accent); transition: transform 0.25s ease; flex-shrink: 0; }
+    .faq-item.open .faq-q svg { transform: rotate(45deg); }
+    .faq-a {
+      max-height: 0; overflow: hidden; transition: max-height 0.3s ease;
+      font-size: 14px; color: var(--text-secondary); line-height: 1.75;
+    }
+    .faq-item.open .faq-a { max-height: 200px; }
+    .faq-a-inner { padding: 0 20px 16px; }
+
+    .blog-preview { margin: 40px 0 20px; }
+    .section-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .section-hdr-title { font-size: 18px; font-weight: 800; }
+    .section-hdr-link { font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 600; }
+    .section-hdr-link:hover { text-decoration: underline; }
+
+    @media(max-width:580px){
+      .app-wrapper { padding: 20px 14px 40px; }
+      .email-row { flex-direction: column; align-items: stretch; }
+      .action-row .btn { flex: 1; justify-content: center; }
+      .email-item { grid-template-columns: auto 1fr; }
+      .email-time { display: none; }
+      .status-bar { flex-direction: column; align-items: flex-start; }
+      .modal-header,.modal-body,.modal-footer { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- SVG gradient defs -->
+  <svg width="0" height="0" style="position:absolute;overflow:hidden">
+    <defs>
+      <linearGradient id="tg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#6c59ff"/>
+        <stop offset="100%" stop-color="#a855f7"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- NAVIGATION -->
+  <nav class="site-nav" id="site-nav">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">
+        <div class="nav-logo-icon">⚡</div>
+        <span class="nav-logo-text">TempMail</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/" class="active">Home</a></li>
+        <li><a href="/blog.html">Blog</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/contact.html">Contact</a></li>
+      </ul>
+      <div class="nav-right">
+        <a href="/" class="nav-cta">Get Free Email ⚡</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="mobile-nav" id="mobile-nav">
+      <a href="/">⚡ Home</a>
+      <a href="/blog.html">📝 Blog</a>
+      <a href="/about.html">ℹ️ About</a>
+      <a href="/contact.html">📫 Contact</a>
+      <a href="/privacy.html">🔒 Privacy Policy</a>
+      <a href="/terms.html">📋 Terms of Service</a>
+    </div>
+  </nav>
+
+  <!-- TOAST -->
+  <div class="copy-toast" id="copy-toast" role="alert" aria-live="polite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+    Email copied to clipboard!
+  </div>
+
+  <!-- EMAIL MODAL -->
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-subject">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title-area">
+          <div class="modal-subject" id="modal-subject">Loading…</div>
+          <div class="modal-meta">
+            <div class="modal-meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              From: <span id="modal-from">—</span>
+            </div>
+            <div class="modal-meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Received: <span id="modal-date">—</span>
+            </div>
+          </div>
+        </div>
+        <button class="modal-close" id="modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="modal-close-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN APP ===== -->
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="app-badge"><div class="live-dot"></div> Free &amp; Anonymous</div>
+      <h1>⚡ Instant Temp Email</h1>
+      <p>Generate disposable addresses. Save multiple inboxes. Come back anytime.</p>
+    </header>
+
+    <!-- Email Card -->
+    <div class="email-card">
+      <div class="email-label">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Your Active Temporary Address
+      </div>
+      <div class="email-row">
+        <div class="email-box">
+          <div class="email-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="19" height="19"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <span id="email-text" class="dim">Generating address…</span>
+        </div>
+        <button class="btn btn-primary" id="copy-btn" aria-label="Copy email" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy
+        </button>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-secondary" id="new-addr-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Get New Address
+        </button>
+        <button class="btn btn-ghost" id="save-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+          Save Address
+        </button>
+        <button class="btn btn-ghost" id="refresh-btn">
+          <svg id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <!-- SAVED ADDRESSES SECTION -->
+    <section id="saved-section">
+      <div class="saved-header">
+        <div class="saved-header-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17,21 17,13 7,13 7,21"/><polyline points="7,3 7,8 15,8"/></svg>
+          Saved Addresses
+          <span class="saved-count" id="saved-count">0</span>
+        </div>
+        <button class="btn btn-ghost" id="clear-all-btn" style="font-size:11px;padding:6px 10px;">Clear All</button>
+      </div>
+      <div class="saved-list" id="saved-list"></div>
+    </section>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <div class="status-left">
+        <div class="status-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/></svg>
+          <span id="email-count" class="hi">0</span> emails
+        </div>
+        <div class="status-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Checked: <span id="last-check" class="hi">—</span>
+        </div>
+      </div>
+      <div class="timer-wrap">
+        <span class="timer-label-text">Refresh in</span>
+        <div class="timer-ring">
+          <svg viewBox="0 0 36 36">
+            <circle class="tr" cx="18" cy="18" r="14"/>
+            <circle class="tp" id="timer-prog" cx="18" cy="18" r="14"/>
+          </svg>
+          <div class="timer-num" id="timer-num">10</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INBOX -->
+    <div class="glow-divider"></div>
+    <div class="inbox-header">
+      <div class="inbox-title-row">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+        Inbox
+        <span class="inbox-badge" id="inbox-badge">0</span>
+      </div>
+      <span style="font-size:11px;color:var(--text-muted)">Click email to read</span>
+    </div>
+    <div id="inbox-list"></div>
+  </div>
+
+  <!-- ===== CONTENT SECTIONS (for SEO + AdSense) ===== -->
+  <div class="content-outer">
+
+    <!-- HOW IT WORKS -->
+    <section class="how-section">
+      <div style="margin-bottom:20px">
+        <div class="section-label">Simple Process</div>
+        <div class="section-title">How TempMail Works</div>
+      </div>
+      <div class="how-grid">
+        <div class="how-step">
+          <div class="how-num">Step 01</div>
+          <div class="how-emoji">⚡</div>
+          <h3>Instant Address</h3>
+          <p>A disposable email is generated automatically when you open the page.</p>
+        </div>
+        <div class="how-step">
+          <div class="how-num">Step 02</div>
+          <div class="how-emoji">📋</div>
+          <h3>Copy &amp; Use</h3>
+          <p>Copy your address and use it anywhere — sign-ups, trials, verifications.</p>
+        </div>
+        <div class="how-step">
+          <div class="how-num">Step 03</div>
+          <div class="how-emoji">📬</div>
+          <h3>Receive Emails</h3>
+          <p>Messages arrive in real-time. Inbox auto-refreshes every 10 seconds.</p>
+        </div>
+        <div class="how-step">
+          <div class="how-num">Step 04</div>
+          <div class="how-emoji">💾</div>
+          <h3>Save &amp; Return</h3>
+          <p>Save multiple addresses and switch between them whenever you need.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq-section">
+      <div style="margin-bottom:20px">
+        <div class="section-label">Questions & Answers</div>
+        <div class="section-title">Frequently Asked Questions</div>
+      </div>
+      <div id="faq-container">
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            How long does a temporary email address last?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">Guerrilla Mail inbox sessions can last for an extended period while active. By saving your address to localStorage, TempMail remembers it and restores your session so you can check messages later — even after closing the browser tab.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Can I save multiple email addresses?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">Yes! Click "Save Address" to permanently save your current inbox. You can save up to 15 addresses. Click "Switch" on any saved address to instantly load its inbox again. All saved addresses are stored locally in your browser — never on a server.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Is this completely anonymous and free?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">Absolutely. No account creation, no personal data required. We don't store any emails on our servers — all data lives in your browser's localStorage. Email delivery is powered by the free Guerrilla Mail API.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            Can I use this to sign up for services and trials?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">Yes, this is one of the most popular use cases. Use a disposable email to sign up for free trials, newsletters, or any service where you don't want to share your primary email address.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">
+            What happens if I clear browser data?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="faq-a"><div class="faq-a-inner">Saved addresses are stored in your browser's localStorage. If you clear browser data or cookies, the saved address list will be erased. We recommend noting down important addresses if you expect to need them for a long time.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOG PREVIEW -->
+    <section class="blog-preview">
+      <div class="section-hdr">
+        <div class="section-hdr-title">From Our Blog</div>
+        <a href="/blog.html" class="section-hdr-link">View All Articles →</a>
+      </div>
+      <div class="blog-grid">
+        <a href="/blog/what-is-disposable-email.html" class="blog-card">
+          <div class="blog-thumb blog-thumb-1">📧</div>
+          <div class="blog-body">
+            <span class="blog-tag t-guide">Guide</span>
+            <div class="blog-card-title">What is a Disposable Email Address? Complete Guide</div>
+            <div class="blog-card-excerpt">Learn what disposable email addresses are, how they work, and why millions of people use them to protect their privacy online.</div>
+            <div class="blog-card-foot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              5 min read · Apr 2025
+            </div>
+          </div>
+        </a>
+        <a href="/blog/how-to-stop-email-spam.html" class="blog-card">
+          <div class="blog-thumb blog-thumb-2">🚫</div>
+          <div class="blog-body">
+            <span class="blog-tag t-tips">Tips</span>
+            <div class="blog-card-title">10 Proven Ways to Stop Email Spam Forever</div>
+            <div class="blog-card-excerpt">Tired of a flooded inbox? These ten proven strategies will help you eliminate spam emails and reclaim your productivity.</div>
+            <div class="blog-card-foot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              6 min read · Apr 2025
+            </div>
+          </div>
+        </a>
+        <a href="/blog/online-privacy-guide-2025.html" class="blog-card">
+          <div class="blog-thumb blog-thumb-3">🛡️</div>
+          <div class="blog-body">
+            <span class="blog-tag t-privacy">Privacy</span>
+            <div class="blog-card-title">The Complete Online Privacy Guide for 2025</div>
+            <div class="blog-card-excerpt">A comprehensive guide to protecting your personal data, securing your digital identity, and staying private online in 2025.</div>
+            <div class="blog-card-foot">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              8 min read · Apr 2025
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="nav-logo" style="margin-bottom:12px;display:inline-flex">
+            <div class="nav-logo-icon">⚡</div>
+            <span class="nav-logo-text">TempMail</span>
+          </a>
+          <p class="footer-brand-desc">Free disposable email addresses. Protect your privacy, avoid spam, keep your real inbox clean. No registration required.</p>
+          <div class="footer-badge"><span class="dot"></span> Service Online</div>
+        </div>
+        <div>
+          <div class="footer-col-title">Product</div>
+          <ul class="footer-links">
+            <li><a href="/">Temp Email Generator</a></li>
+            <li><a href="/#how-it-works">How It Works</a></li>
+            <li><a href="/#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Resources</div>
+          <ul class="footer-links">
+            <li><a href="/blog.html">Blog</a></li>
+            <li><a href="/about.html">About Us</a></li>
+            <li><a href="/contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-col-title">Legal</div>
+          <ul class="footer-links">
+            <li><a href="/privacy.html">Privacy Policy</a></li>
+            <li><a href="/terms.html">Terms of Service</a></li>
+            <li><a href="/contact.html">DMCA</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2025 TempMail. All rights reserved. Free disposable temporary email service.</p>
+        <div class="footer-legal">
+          <a href="/privacy.html">Privacy</a>
+          <a href="/terms.html">Terms</a>
+          <a href="/contact.html">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  /* ================================================
+     TEMPMAIL v2 — FULL APP + SAVED ADDRESSES
+     ================================================ */
+  const API = 'https://api.guerrillamail.com/ajax.php';
+  const PROXY = 'https://corsproxy.io/?url=';
+  const SAVED_KEY = 'tm_saved_v2';
+  const REFRESH_SECS = 10;
+
+  let sessionToken = '';
+  let currentEmail = '';
+  let emails = [];
+  let emailCount = 0;
+  let countdown = REFRESH_SECS;
+  let timerInterval = null;
+
+  /* ===== LOCAL STORAGE ===== */
+  function getSaved() {
+    try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '[]'); }
+    catch { return []; }
+  }
+  function setSaved(arr) {
+    localStorage.setItem(SAVED_KEY, JSON.stringify(arr));
+  }
+  function isSaved(email) {
+    return getSaved().some(a => a.email === email);
+  }
+  function saveAddress(email, token) {
+    if (!email || isSaved(email)) return false;
+    const saved = getSaved();
+    saved.unshift({ email, token, savedAt: Date.now() });
+    setSaved(saved.slice(0, 15));
+    return true;
+  }
+  function removeAddress(email) {
+    setSaved(getSaved().filter(a => a.email !== email));
+    renderSaved();
+  }
+  function clearAll() {
+    if (!confirm('Remove all saved addresses?')) return;
+    setSaved([]);
+    renderSaved();
+  }
+
+  function timeAgo(ts) {
+    const s = (Date.now() - ts) / 1000;
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s/60) + 'm ago';
+    if (s < 86400) return Math.floor(s/3600) + 'h ago';
+    return Math.floor(s/86400) + 'd ago';
+  }
+
+  function renderSaved() {
+    const saved = getSaved();
+    const section = document.getElementById('saved-section');
+    const list = document.getElementById('saved-list');
+    const cnt = document.getElementById('saved-count');
+    if (saved.length === 0) { section.style.display = 'none'; return; }
+    section.style.display = 'block';
+    cnt.textContent = saved.length;
+    list.innerHTML = saved.map(addr => {
+      const active = addr.email === currentEmail;
+      const esc = v => v.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+      return `<div class="saved-item ${active ? 'is-active' : ''}">
+        <div class="saved-left">
+          <div class="saved-dot"></div>
+          <div class="saved-info">
+            <div class="saved-email">${escHtml(addr.email)}</div>
+            <div class="saved-meta">Saved ${timeAgo(addr.savedAt)}</div>
+          </div>
+        </div>
+        <div class="saved-right">
+          ${active
+            ? '<span class="saved-active-pill">Active</span>'
+            : `<button class="saved-switch" onclick="switchTo('${esc(addr.email)}','${esc(addr.token)}')">Switch</button>`}
+          <button class="saved-del" onclick="removeAddress('${esc(addr.email)}')" aria-label="Remove">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ===== API ===== */
+  async function apiFetch(params) {
+    const url = new URL(API);
+    Object.entries(params).forEach(([k,v]) => url.searchParams.set(k,v));
+    if (sessionToken) url.searchParams.set('sid_token', sessionToken);
+    try {
+      const r = await fetch(url.toString());
+      if (!r.ok) throw new Error('');
+      return await r.json();
+    } catch {
+      const r = await fetch(PROXY + encodeURIComponent(url.toString()));
+      return await r.json();
+    }
+  }
+
+  /* ===== INIT ===== */
+  async function initEmail() {
+    const el = document.getElementById('email-text');
+    el.textContent = 'Generating address…'; el.classList.add('dim');
+    document.getElementById('copy-btn').disabled = true;
+    document.getElementById('inbox-list').innerHTML = buildSpinner();
+    document.getElementById('inbox-badge').textContent = '0';
+    document.getElementById('email-count').textContent = '0';
+    try {
+      const d = await apiFetch({ f: 'get_email_address', lang: 'en' });
+      sessionToken = d.sid_token || '';
+      currentEmail = d.email_addr || '';
+      emails = []; emailCount = 0;
+      el.textContent = currentEmail; el.classList.remove('dim');
+      document.getElementById('copy-btn').disabled = false;
+      await fetchEmails(false);
+      startTimer();
+      renderSaved();
+    } catch {
+      el.textContent = 'Error — please refresh'; el.classList.add('dim');
+      document.getElementById('inbox-list').innerHTML = buildError('Could not connect. Check network.');
+    }
+  }
+
+  /* ===== SWITCH ===== */
+  async function switchTo(email, token) {
+    if (email === currentEmail) return;
+    clearInterval(timerInterval);
+    emails = []; emailCount = 0;
+    currentEmail = email; sessionToken = token;
+    const el = document.getElementById('email-text');
+    el.textContent = email; el.classList.remove('dim');
+    document.getElementById('copy-btn').disabled = false;
+    document.getElementById('inbox-list').innerHTML = buildSpinner();
+    try {
+      const usr = email.split('@')[0];
+      await apiFetch({ f: 'set_email_user', email_user: usr });
+    } catch {}
+    await fetchEmails(false);
+    startTimer();
+    renderSaved();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ===== FETCH INBOX ===== */
+  async function fetchEmails(silent) {
+    if (!silent) document.getElementById('refresh-icon').classList.add('spin');
+    try {
+      const d = await apiFetch({ f: 'get_email_list', offset: 0 });
+      sessionToken = d.sid_token || sessionToken;
+      const list = d.list || [];
+      const before = emails.length;
+      emails = list; emailCount = emails.length;
+      renderInbox(before === 0 && emailCount > 0);
+    } catch {
+      if (!silent) document.getElementById('inbox-list').innerHTML = buildError('Inbox fetch failed. Retrying…');
+    } finally {
+      document.getElementById('refresh-icon').classList.remove('spin');
+      updateStatus();
+    }
+  }
+
+  /* ===== RENDER INBOX ===== */
+  function renderInbox() {
+    const c = document.getElementById('inbox-list');
+    const badge = document.getElementById('inbox-badge');
+    badge.textContent = emailCount;
+    if (emailCount === 0) { c.innerHTML = buildEmpty(); return; }
+    c.innerHTML = emails.map((e,i) => {
+      const ch = (e.mail_from||'?').charAt(0).toUpperCase();
+      const avClass = 'av'+(ch.charCodeAt(0)%6);
+      return `<div class="email-item unread" id="mi-${e.mail_id}"
+        onclick="openEmail('${e.mail_id}')"
+        role="button" tabindex="0"
+        aria-label="Email from ${escHtml(e.mail_from)}: ${escHtml(e.mail_subject)}"
+        onkeydown="if(event.key==='Enter')openEmail('${e.mail_id}')">
+        <div class="email-avatar ${avClass}">${ch}</div>
+        <div class="email-meta">
+          <div class="email-sender">${escHtml(e.mail_from||'Unknown')}</div>
+          <div class="email-subject">${escHtml(e.mail_subject||'(No Subject)')}</div>
+        </div>
+        <div class="email-time">${fmtTime(e.mail_timestamp)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ===== OPEN EMAIL ===== */
+  async function openEmail(id) {
+    openModal();
+    document.getElementById('modal-subject').textContent = 'Loading…';
+    document.getElementById('modal-from').textContent = '…';
+    document.getElementById('modal-date').textContent = '…';
+    document.getElementById('modal-body').innerHTML = buildSpinner();
+    try {
+      const d = await apiFetch({ f: 'fetch_email', email_id: id });
+      sessionToken = d.sid_token || sessionToken;
+      document.getElementById('modal-subject').textContent = d.mail_subject || '(No Subject)';
+      document.getElementById('modal-from').textContent = d.mail_from || '—';
+      document.getElementById('modal-date').textContent = fmtDateFull(d.mail_timestamp);
+      const body = document.getElementById('modal-body');
+      if (d.mail_body && /<[a-z][\s\S]*>/i.test(d.mail_body)) {
+        const iframe = document.createElement('iframe');
+        iframe.className = 'email-frame'; iframe.sandbox = 'allow-same-origin'; iframe.title = 'Email';
+        body.innerHTML = ''; body.appendChild(iframe);
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        doc.open(); doc.write(d.mail_body); doc.close();
+        setTimeout(()=>{ iframe.style.height = Math.min((doc.documentElement||doc.body).scrollHeight+32,500)+'px'; },100);
+      } else {
+        body.innerHTML = `<div class="email-body-text">${escHtml(stripHtml(d.mail_body||'(Empty)'))}</div>`;
+      }
+      const el = document.getElementById('mi-'+id);
+      if (el) el.classList.remove('unread');
+    } catch {
+      document.getElementById('modal-body').innerHTML = buildError('Could not load email.');
+    }
+  }
+
+  /* ===== MODAL ===== */
+  function openModal() { document.getElementById('modal-overlay').classList.add('open'); document.body.style.overflow='hidden'; }
+  function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); document.body.style.overflow=''; }
+
+  /* ===== COPY ===== */
+  async function copyEmail() {
+    if (!currentEmail) return;
+    try { await navigator.clipboard.writeText(currentEmail); }
+    catch { const t=document.createElement('textarea');t.value=currentEmail;t.style.cssText='position:fixed;opacity:0;';document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t); }
+    const toast = document.getElementById('copy-toast');
+    toast.classList.add('show');
+    setTimeout(()=>toast.classList.remove('show'), 2500);
+  }
+
+  /* ===== TIMER ===== */
+  const CIRC = 2*Math.PI*14;
+  function startTimer() {
+    clearInterval(timerInterval);
+    countdown = REFRESH_SECS; updateTimer();
+    timerInterval = setInterval(()=>{
+      countdown--; updateTimer();
+      if (countdown <= 0) { countdown = REFRESH_SECS; fetchEmails(true); }
+    }, 1000);
+  }
+  function updateTimer() {
+    document.getElementById('timer-num').textContent = countdown;
+    document.getElementById('timer-prog').style.strokeDashoffset = CIRC*(1-countdown/REFRESH_SECS);
+  }
+  function updateStatus() {
+    document.getElementById('email-count').textContent = emailCount;
+    document.getElementById('last-check').textContent = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+
+  /* ===== HELPERS ===== */
+  function buildSpinner(){return'<div class="spinner-wrap"><div class="app-spinner"></div><div class="spinner-text">Fetching messages…</div></div>';}
+  function buildEmpty(){return'<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><h3>No emails yet</h3><p>Inbox is empty. Emails refresh every 10 seconds automatically.</p></div>';}
+  function buildError(msg){return`<div class="empty-state"><div class="empty-icon" style="border-color:rgba(239,68,68,.3);color:#ef4444"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><h3>Something went wrong</h3><p>${msg||'Please try refreshing.'}</p></div>`;}
+  function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function stripHtml(h){return h.replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');}
+  function fmtTime(ts){if(!ts)return'—';const d=new Date(parseInt(ts)*1000),now=new Date(),diff=(now-d)/1000;if(diff<60)return'Just now';if(diff<3600)return Math.floor(diff/60)+'m ago';if(diff<86400)return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});return d.toLocaleDateString([],{month:'short',day:'numeric'});}
+  function fmtDateFull(ts){if(!ts)return'—';return new Date(parseInt(ts)*1000).toLocaleString([],{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+
+  /* ===== SPIN CSS ===== */
+  const styleTag = document.createElement('style');
+  styleTag.textContent = '.spin{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}';
+  document.head.appendChild(styleTag);
+
+  /* ===== FAQ ACCORDION ===== */
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', ()=>{
+      const item = btn.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+
+  /* ===== EVENTS ===== */
+  document.getElementById('copy-btn').addEventListener('click', copyEmail);
+  document.getElementById('save-btn').addEventListener('click', ()=>{
+    if (!currentEmail) return;
+    const ok = saveAddress(currentEmail, sessionToken);
+    renderSaved();
+    if (!ok) { alert('Address already saved!'); return; }
+    const b = document.getElementById('save-btn');
+    const orig = b.innerHTML;
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Saved!';
+    setTimeout(()=>{ b.innerHTML = orig; }, 2000);
+  });
+  document.getElementById('new-addr-btn').addEventListener('click', ()=>{
+    if (currentEmail) saveAddress(currentEmail, sessionToken);
+    clearInterval(timerInterval);
+    emails=[]; emailCount=0; sessionToken=''; currentEmail='';
+    initEmail();
+  });
+  document.getElementById('refresh-btn').addEventListener('click', ()=>{ countdown=REFRESH_SECS; fetchEmails(false); });
+  document.getElementById('clear-all-btn').addEventListener('click', clearAll);
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+  document.getElementById('modal-overlay').addEventListener('click', e=>{ if(e.target===document.getElementById('modal-overlay'))closeModal(); });
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape')closeModal(); });
+
+  /* ===== MOBILE NAV ===== */
+  document.getElementById('hamburger').addEventListener('click', ()=>{
+    document.getElementById('mobile-nav').classList.toggle('open');
+  });
+
+  /* ===== BOOT ===== */
+  initEmail();
+  </script>
+</body>
+</html>
